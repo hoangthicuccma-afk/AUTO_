@@ -12,6 +12,40 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Fix AndroidManifest.xml
+        run: |
+          python3 -c '
+          xml = """<?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://android.com">
+              <uses-permission android:""" + """name="android.permission.SYSTEM_ALERT_WINDOW" />
+              <application
+                  android:allowBackup="true"
+                  android:label="TOOL SPAM BOT"
+                  android:theme="@style/Theme.AppCompat.Light.DarkActionBar">
+                  <activity
+                      android:""" + """name=".MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:""" + """name="android.intent.action.MAIN" />
+                          <category android:""" + """name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+                  <service
+                      android:""" + """name=".AutoClickService"
+                      android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:""" + """name="android.accessibilityservice.AccessibilityService" />
+                      </intent-filter>
+                      <meta-data
+                          android:""" + """name="android.accessibilityservice"
+                          android:resource="@xml/accessibility_service_config" />
+                  </service>
+              </application>
+          </manifest>"""
+          open("app/src/main/AndroidManifest.xml", "w").write(xml)
+          '
+
       - name: Set up JDK 21
         uses: actions/setup-java@v4
         with:
